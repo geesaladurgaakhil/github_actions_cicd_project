@@ -1,0 +1,42 @@
+
+name: Reusable Workflow
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "Deployment environment"
+        required: true
+        type: string
+
+      message:
+        description: "Test message"
+        required: false
+        type: string
+        default: "Hello from reusable workflow"
+
+    secrets:
+      TEST_SECRET:
+        required: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Print caller information
+        run: |
+          echo "Reusable workflow executed successfully!"
+          echo "Environment: ${{ inputs.environment }}"
+          echo "Message: ${{ inputs.message }}"
+          echo "Caller repository: ${{ github.repository }}"
+
+      - name: Test secret availability
+        env:
+          TEST_SECRET: ${{ secrets.TEST_SECRET }}
+        run: |
+          if [ -n "$TEST_SECRET" ]; then
+            echo "Secret received successfully"
+          else
+            echo "No secret provided"
+          fi
